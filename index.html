@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Video Auto Redirect - 10 Iklan</title>
+  <style>
+    body {
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      min-height:100vh;
+      margin:0;
+      background:#000;
+    }
+    video {
+      width:100%;
+      max-width:720px;
+      border-radius:10px;
+    }
+  </style>
+</head>
+<body>
+
+<video id="vid" controls playsinline preload="metadata">
+  <source src="https://cdn.videy.co/NTckHOeh1.mp4" type="video/mp4">
+</video>
+
+<script>
+  const video = document.getElementById("vid");
+
+  // GANTI LINK IKLAN DI SINI (10 link berbeda)
+  const daftarIklan = [
+    "https://otieu.com/4/9703244",
+    "https://otieu.com/4/9703245",
+    "https://otieu.com/4/9703246",
+    "https://otieu.com/4/9703247",
+    "https://otieu.com/4/9703248",
+    "https://otieu.com/4/9703249",
+    "https://otieu.com/4/9703250",
+    "https://otieu.com/4/9703251",
+    "https://otieu.com/4/9703252",
+    "https://otieu.com/4/9703253"
+  ];
+
+  // Interval 10 detik untuk membuka iklan (dalam milidetik)
+  const intervalWaktu = 10000; // 10 detik
+
+  // Menyimpan referensi interval agar bisa dihentikan
+  let intervalIklan;
+  
+  // Indeks untuk melacak iklan mana yang akan dibuka berikutnya
+  let indeksIklan = 0;
+
+  // Fungsi untuk membuka iklan berikutnya di tab baru
+  function bukaIklan() {
+    // Ambil link iklan berdasarkan indeks saat ini
+    const linkSekarang = daftarIklan[indeksIklan];
+    
+    // Buka link di tab baru
+    window.open(linkSekarang, "_blank");
+    
+    // Update indeks untuk iklan berikutnya
+    indeksIklan = (indeksIklan + 1) % daftarIklan.length; // Akan kembali ke 0 setelah mencapai 9
+  }
+
+  // Reset indeks saat video diputar ulang dari awal
+  video.addEventListener("play", function () {
+    // Cek apakah video dimulai dari awal (currentTime mendekati 0)
+    if (video.currentTime < 0.5) {
+      indeksIklan = 0; // Reset ke iklan pertama
+    }
+    
+    // Hentikan interval sebelumnya jika ada
+    if (intervalIklan) {
+      clearInterval(intervalIklan);
+    }
+
+    // Mulai interval baru: buka iklan setiap 10 detik
+    intervalIklan = setInterval(bukaIklan, intervalWaktu);
+  });
+
+  // Saat video dijeda, hentikan interval agar tidak muncul iklan
+  video.addEventListener("pause", function () {
+    if (intervalIklan) {
+      clearInterval(intervalIklan);
+      intervalIklan = null;
+    }
+  });
+
+  // Saat video selesai, hentikan interval
+  video.addEventListener("ended", function () {
+    if (intervalIklan) {
+      clearInterval(intervalIklan);
+      intervalIklan = null;
+    }
+    // Reset indeks untuk putaran berikutnya
+    indeksIklan = 0;
+  });
+  
+  // Opsional: Reset indeks jika user menggeser slider ke awal
+  video.addEventListener("seeking", function() {
+    if (video.currentTime < 0.5 && intervalIklan) {
+      indeksIklan = 0;
+    }
+  });
+</script>
+
+</body>
+</html>
